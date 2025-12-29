@@ -45,9 +45,9 @@ public interface AccountMapper {
     @Mapping(target = "city", source = "accountInfo.city")
     @Mapping(target = "country", source = "accountInfo.country")
     @Mapping(target = "birthDate", source = "accountInfo.birthDate")
-    @Mapping(target = "blocked", source = "isBlocked")
-    @Mapping(target = "online", source = "isOnline")
-    @Mapping(target = "deleted", source = "isDeleted")
+    @Mapping(target = "isBlocked", source = "isBlocked")
+    @Mapping(target = "isOnline", source = "isOnline")
+    @Mapping(target = "isDeleted", source = "isDeleted")
     AccountTelegramResponse toTelegramDto(Account account);
 
     List<AccountTelegramResponse> toTelegramDto(List<Account> accounts);
