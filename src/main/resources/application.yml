@@ -2,13 +2,67 @@ spring:
   application:
     name: ACCOUNT-SERVICE
 
+  profiles:
+    active: DEV
+
 server:
   port: 34135
 
 ---
 spring:
-  profiles:
-    active: PROD
+  config:
+    activate:
+      on-profile: DEV
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/mc_acc
+    password: postgres
+    username: postgres
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        format_sql: true
+
+  kafka:
+    bootstrap-servers: "localhost:9092"
+
+  liquibase:
+    enabled: true
+    change-log: classpath:/db.changelog/db.changelog-master.xml
+
+client:
+  auth: "http://89.111.153.92:8081"
+
+logging:
+  level:
+    org:
+      springframework:
+        cache: TRACE #логирование доступа к кешу
+        transaction:
+        #interceptor: trace
+      hibernate:
+        engine:
+          transaction:
+            internal:
+              org.hibernate.engine.transaction.internal.TransactionImpl: debug
+        SQL: trace #show sql in console
+        type:
+          descriptor:
+            sql:
+              BasicBinder: trace # see values
+    root: info
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: PROD
 
   datasource:
     url: jdbc:postgresql://social-network-postgres:5432/account
@@ -62,4 +116,5 @@ logging:
             sql:
               BasicBinder: trace # see values
     root: info
+
 ---
