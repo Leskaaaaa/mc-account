@@ -37,7 +37,7 @@ test-job:
   stage: test
   script:
     - echo " 🧪 Запуск тестов сервиса mc-account..."
-    - mvn test -Dspring.profiles.active=test
+    - mvn test -Dspring.profiles.active=prod
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_COMMIT_BRANCH == "dev"
