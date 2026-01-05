@@ -4,14 +4,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
-import ru.skillbox.socialnetwork.account.client.auth.dto.UserDto;
 
 @Slf4j
 @Component
 public class AuthClient {
 
     private static final String VALIDATE_URI = "/api/v1/auth/validate?token=";
-    private static final String USER_URI = "/user";
 
     private final RestClient restClient;
     private final String authUrl;
@@ -39,17 +37,4 @@ public class AuthClient {
         }
     }
 
-    public UserDto getUserByToken(String token) {
-        try {
-            return restClient.get()
-                    .uri(USER_URI)
-                    .headers(it -> it.setBearerAuth(token))
-                    .retrieve()
-                    .toEntity(UserDto.class)
-                    .getBody();
-        } catch (Exception ex) {
-            log.warn("При получении пользователя по токену произошла ошибка: {}", ex.getMessage());
-            return null;
-        }
-    }
 }

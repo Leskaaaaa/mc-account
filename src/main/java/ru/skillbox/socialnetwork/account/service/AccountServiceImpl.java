@@ -96,12 +96,12 @@ public class AccountServiceImpl implements AccountService {
     @Override
     @Transactional
     public AccountDto createAccount(CreatedAccountRequest dto, UserDataDetails user) {
+        if (accountRepository.existsById(user.getUserId()))
+            throw new AccountException("Аккаунт уже существует!");
+
         Account account = accountMapper.toEntity(dto);
         account.setId(user.getUserId());
         account.setEmail(user.getEmail());
-
-        if (accountRepository.existsById(user.getUserId()))
-            throw new AccountException("Аккаунт не найден!");
 
         accountRepository.save(account);
         return accountMapper.toDto(account);
@@ -117,6 +117,9 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public List<AccountDto> getAccountByIds(List<UUID> ids) {
+        if (ids.isEmpty())
+            return List.of();
+
         List<Account> accounts = accountRepository.findAllById(ids);
         return accountMapper.toDto(accounts);
     }
