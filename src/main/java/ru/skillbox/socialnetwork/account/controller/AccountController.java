@@ -83,7 +83,7 @@ public class AccountController {
     })
     @DeleteMapping("/me")
     public ResponseEntity<String> deleteCurrentAccount(@AuthenticationPrincipal UserDataDetails user) {
-        return ResponseEntity.ok(accountService.deleteAccount(user.getUserId()));
+        return ResponseEntity.ok(accountService.deleteAccountById(user.getUserId()));
     }
 
     /**

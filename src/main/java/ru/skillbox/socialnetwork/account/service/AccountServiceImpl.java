@@ -40,7 +40,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
-    public String deleteAccount(UUID userId) {
+    public String deleteAccountById(UUID userId) {
         Account account = accountRepository.findById(userId)
                 .orElse(null);
 
