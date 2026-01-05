@@ -230,7 +230,6 @@ class AccountServiceTest {
         CreatedAccountRequest request = new CreatedAccountRequest();
         UserDataDetails user = mock(UserDataDetails.class);
 
-        when(accountMapper.toEntity(request)).thenReturn(account);
         when(user.getUserId()).thenReturn(id);
         when(accountRepository.existsById(id)).thenReturn(true);
 
@@ -239,6 +238,7 @@ class AccountServiceTest {
                 .isInstanceOf(AccountException.class)
                 .hasMessage("Аккаунт уже существует!");
         verify(accountRepository, never()).save(any());
+        verifyNoInteractions(accountMapper);
     }
 
     @Test
