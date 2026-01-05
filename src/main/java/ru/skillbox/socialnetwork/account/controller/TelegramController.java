@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import ru.skillbox.socialnetwork.account.dto.telegram.response.AccountTelegramResponse;
 import ru.skillbox.socialnetwork.account.dto.telegram.response.PageAccountDto;
 import ru.skillbox.socialnetwork.account.service.AccountService;
-import ru.skillbox.socialnetwork.account.service.telegram.TelegramServiceImpl;
+import ru.skillbox.socialnetwork.account.service.telegram.TelegramService;
 
 import java.util.UUID;
 
@@ -18,7 +18,7 @@ import java.util.UUID;
 @RequestMapping("/api/v1/internal")
 public class TelegramController {
 
-    private final TelegramServiceImpl telegramService;
+    private final TelegramService telegramService;
     private final AccountService accountService;
 
     @GetMapping("/account/{id}")

@@ -15,7 +15,7 @@ spring:
       on-profile: DEV
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/mc_acc
+    url: jdbc:postgresql://localhost:5432/account
     password: postgres
     username: postgres
     driver-class-name: org.postgresql.Driver
@@ -62,7 +62,7 @@ logging:
 spring:
   config:
     activate:
-      on-profile: PROD
+      on-profile: prod
 
   datasource:
     url: jdbc:postgresql://social-network-postgres:5432/account
