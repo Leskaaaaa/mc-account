@@ -65,8 +65,11 @@ public class AccountController {
                             schema = @Schema(implementation = ErrorMessageResponse.class)))
     })
     @PutMapping("/me")
-    public ResponseEntity<AccountDto> editCurrentAccount(@RequestBody AccountDto dto) {
-        return ResponseEntity.ok(accountService.updateAccount(dto));
+    public ResponseEntity<AccountDto> editCurrentAccount(
+            @RequestBody CreatedAccountRequest dto,
+            @AuthenticationPrincipal UserDataDetails user
+    ) {
+        return ResponseEntity.ok(accountService.updateAccount(dto, user));
     }
 
     /**

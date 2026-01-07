@@ -18,10 +18,10 @@ public interface AccountService {
      * Обновляет данные аккаунта.
      * Используется для изменения профиля пользователя.
      *
-     * @param accountDto DTO с обновляемыми данными аккаунта
+     * @param dto DTO с обновляемыми данными аккаунта
      * @return обновлённый аккаунт
      */
-    AccountDto updateAccount(AccountDto accountDto);
+    AccountDto updateAccount(CreatedAccountRequest dto, UserDataDetails user);
 
     /**
      * Удаляет аккаунт пользователя по его идентификатору.

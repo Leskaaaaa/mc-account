@@ -16,8 +16,11 @@ import ru.skillbox.socialnetwork.account.dto.request.CreatedAccountRequest;
 import ru.skillbox.socialnetwork.account.dto.response.AccountDto;
 import ru.skillbox.socialnetwork.account.exception.AccountException;
 import ru.skillbox.socialnetwork.account.exception.GeneralException;
+import ru.skillbox.socialnetwork.account.mapper.AccountInfoMapper;
 import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
 import ru.skillbox.socialnetwork.account.model.Account;
+import ru.skillbox.socialnetwork.account.model.AccountInfo;
+import ru.skillbox.socialnetwork.account.repository.AccountInfoRepository;
 import ru.skillbox.socialnetwork.account.repository.AccountRepository;
 import ru.skillbox.socialnetwork.account.repository.AccountSpecification;
 
@@ -30,13 +33,28 @@ import java.util.UUID;
 public class AccountServiceImpl implements AccountService {
 
     private final AccountRepository accountRepository;
+    private final AccountInfoRepository accountInfoRepository;
+    private final AccountInfoMapper accountInfoMapper;
     private final AccountMapper accountMapper;
 
     @Override
-    public AccountDto updateAccount(AccountDto dto) {
-        Account account = accountMapper.toEntity(dto);
-        Account savedAccount = accountRepository.save(account);
-        return accountMapper.toDto(savedAccount);
+    public AccountDto updateAccount(CreatedAccountRequest dto, UserDataDetails user) {
+        Account account = accountRepository.findById(user.getUserId())
+                .orElseThrow(() -> new AccountException("Аккаунт не найден!"));
+
+        AccountInfo accountInfo = account.getAccountInfo();
+
+        // Если информация об аккаунте отсутствует, то создаем объект
+        if (accountInfo == null) {
+            accountInfo = new AccountInfo();
+            accountInfo.setAccount(account);
+            account.setAccountInfo(accountInfo);
+        }
+
+        accountInfoMapper.updateEntity(accountInfo, dto);
+        accountInfoRepository.save(accountInfo);
+
+        return accountMapper.toDto(account);
     }
 
     @Override

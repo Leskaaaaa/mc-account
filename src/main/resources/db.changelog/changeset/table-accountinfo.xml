@@ -23,4 +23,23 @@
                                  referencedTableName="account"
                                  referencedColumnNames="id"/>
     </changeSet>
+    
+    <changeSet id="1767786066430-1" author="aleksei">
+        <dropPrimaryKey tableName="account_info"/>
+
+        <dropColumn tableName="account_info" columnName="id"/>
+
+        <addColumn tableName="account_info">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false" unique="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="1767787049793-1" author="Aleksei">
+        <addAutoIncrement
+                tableName="account_info"
+                columnName="id"
+                columnDataType="BIGINT"/>
+    </changeSet>
 </databaseChangeLog>

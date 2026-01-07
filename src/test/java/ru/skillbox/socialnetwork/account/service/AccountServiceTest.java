@@ -20,8 +20,11 @@ import ru.skillbox.socialnetwork.account.dto.request.CreatedAccountRequest;
 import ru.skillbox.socialnetwork.account.dto.response.AccountDto;
 import ru.skillbox.socialnetwork.account.exception.AccountException;
 import ru.skillbox.socialnetwork.account.exception.GeneralException;
+import ru.skillbox.socialnetwork.account.mapper.AccountInfoMapper;
 import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
 import ru.skillbox.socialnetwork.account.model.Account;
+import ru.skillbox.socialnetwork.account.model.AccountInfo;
+import ru.skillbox.socialnetwork.account.repository.AccountInfoRepository;
 import ru.skillbox.socialnetwork.account.repository.AccountRepository;
 
 import java.util.List;
@@ -41,6 +44,12 @@ class AccountServiceTest {
 
     @Mock
     private AccountMapper accountMapper;
+
+    @Mock
+    private AccountInfoMapper accountInfoMapper;
+
+    @Mock
+    private AccountInfoRepository accountInfoRepository;
 
     @InjectMocks
     private AccountServiceImpl accountService;
@@ -62,21 +71,69 @@ class AccountServiceTest {
     }
 
     @Test
-    @DisplayName("Обновляет аккаунт и возвращает DTO")
-    void shouldUpdateAccount_andReturnDto() {
+    @DisplayName("Обновляет аккаунт, если AccountInfo существует")
+    void shouldUpdateAccount_whenAccountInfoExists() {
         // Arrange
-        when(accountMapper.toEntity(dto)).thenReturn(account);
-        when(accountRepository.save(account)).thenReturn(account);
+        CreatedAccountRequest request = new CreatedAccountRequest();
+        UserDataDetails user = mock(UserDataDetails.class);
+
+        AccountInfo accountInfo = new AccountInfo();
+        account.setAccountInfo(accountInfo);
+
+        when(user.getUserId()).thenReturn(id);
+        when(accountRepository.findById(id)).thenReturn(Optional.of(account));
         when(accountMapper.toDto(account)).thenReturn(dto);
 
         // Act
-        AccountDto result = accountService.updateAccount(dto);
+        AccountDto result = accountService.updateAccount(request, user);
 
         // Assert
         assertThat(result).isEqualTo(dto);
-        verify(accountMapper).toEntity(dto);
-        verify(accountRepository).save(account);
-        verify(accountMapper).toDto(account);
+        verify(accountInfoMapper).updateEntity(accountInfo, request);
+        verify(accountInfoRepository).save(accountInfo);
+    }
+
+    @Test
+    @DisplayName("Создаёт AccountInfo, если он отсутствует")
+    void shouldCreateAccountInfo_whenAccountInfoIsNull() {
+        // Arrange
+        CreatedAccountRequest request = new CreatedAccountRequest();
+        UserDataDetails user = mock(UserDataDetails.class);
+
+        account.setAccountInfo(null);
+
+        when(user.getUserId()).thenReturn(id);
+        when(accountRepository.findById(id)).thenReturn(Optional.of(account));
+        when(accountMapper.toDto(account)).thenReturn(dto);
+
+        // Act
+        AccountDto result = accountService.updateAccount(request, user);
+
+        // Assert
+        assertThat(account.getAccountInfo()).isNotNull();
+        assertThat(account.getAccountInfo().getAccount()).isEqualTo(account);
+        assertThat(result).isEqualTo(dto);
+        verify(accountInfoMapper)
+                .updateEntity(any(AccountInfo.class), eq(request));
+        verify(accountInfoRepository)
+                .save(any(AccountInfo.class));
+    }
+
+    @Test
+    @DisplayName("Бросает исключение, если аккаунт не найден")
+    void shouldThrowExceptionInUpdateAccountMethod_whenAccountNotFound() {
+        // Arrange
+        CreatedAccountRequest request = new CreatedAccountRequest();
+        UserDataDetails user = mock(UserDataDetails.class);
+
+        when(user.getUserId()).thenReturn(id);
+        when(accountRepository.findById(id)).thenReturn(Optional.empty());
+
+        // Act + Assert
+        assertThatThrownBy(() -> accountService.updateAccount(request, user))
+                .isInstanceOf(AccountException.class)
+                .hasMessage("Аккаунт не найден!");
+        verifyNoInteractions(accountInfoMapper, accountInfoRepository);
     }
 
     @Test
