@@ -23,6 +23,8 @@ public interface AccountMapper {
     @Mapping(target = "birthDate", source = "accountInfo.birthDate")
     @Mapping(target = "photoName", source = "accountInfo.photoName")
     @Mapping(target = "emojiStatus", source = "accountInfo.emojiStatus")
+    @Mapping(target = "firstName", source = "accountInfo.firstName")
+    @Mapping(target = "lastName", source = "accountInfo.lastName")
     AccountDto toDto(Account account);
 
     List<AccountDto> toDto(List<Account> accounts);
