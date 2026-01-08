@@ -57,10 +57,6 @@ logging:
               BasicBinder: trace # see values
     root: info
 
-eureka:
-  client:
-    enabled: false
-
 ---
 
 spring:
