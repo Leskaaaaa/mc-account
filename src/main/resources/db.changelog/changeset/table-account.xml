@@ -52,4 +52,9 @@
         <addDefaultValue tableName="account" columnName="is_online" defaultValueBoolean="true"/>
     </changeSet>
 
+    <changeSet id="1767865167831-1" author="Aleksei">
+        <dropColumn tableName="account" columnName="first_name"/>
+        <dropColumn tableName="account" columnName="last_name"/>
+    </changeSet>
+
 </databaseChangeLog>

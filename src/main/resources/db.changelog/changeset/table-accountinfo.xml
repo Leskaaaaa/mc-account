@@ -42,4 +42,18 @@
                 columnName="id"
                 columnDataType="BIGINT"/>
     </changeSet>
+
+    <changeSet id="1767865206872-1" author="aleksei">
+        <addColumn tableName="account_info">
+            <column name="first_name" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addColumn tableName="account_info">
+            <column name="last_name" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
 </databaseChangeLog>

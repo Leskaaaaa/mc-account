@@ -175,6 +175,14 @@ public class AccountServiceImpl implements AccountService {
         if (accountRepository.existsById(event.getUserId()))
             throw new AccountException("Аккаунт уже существует!");
 
-        accountRepository.save(accountMapper.toEntity(event));
+        Account account = accountMapper.toEntity(event);
+
+        AccountInfo accountInfo = new AccountInfo();
+        accountInfo.setFirstName(event.getFirstName());
+        accountInfo.setLastName(event.getLastName());
+        accountInfo.setAccount(account);
+        account.setAccountInfo(accountInfo);
+
+        accountRepository.save(account);
     }
 }

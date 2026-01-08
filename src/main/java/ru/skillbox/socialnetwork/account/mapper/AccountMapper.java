@@ -13,8 +13,6 @@ import java.util.List;
 @Mapper(componentModel = "spring")
 public interface AccountMapper {
 
-    Account toEntity(AccountDto dto);
-
     Account toEntity(CreatedAccountRequest dto);
 
     @Mapping(target = "phone", source = "accountInfo.phone")
@@ -36,8 +34,8 @@ public interface AccountMapper {
     @Mapping(target = "isOnline", ignore = true)
     @Mapping(target = "isBlocked", ignore = true)
     @Mapping(target = "isDeleted", ignore = true)
+    @Mapping(target = "accountInfo", ignore = true)
     Account toEntity(UserRegisteredEvent event);
-
 
     AccountTelegramResponse toTelegramDto(Account account);
 
