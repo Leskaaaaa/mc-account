@@ -43,6 +43,8 @@ public class ContextAccountServiceTest {
     @Test
     void updateInfoAccountTest() {
         CreatedAccountRequest request = new CreatedAccountRequest(
+                "Мага",
+                "Мед",
                 "79502314321",
                 null,
                 "sadfgsd",
