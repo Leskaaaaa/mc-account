@@ -12,6 +12,8 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CreatedAccountRequest {
+    private String firstName;
+    private String lastName;
     private String phone;
     private String photo;
     private String about;
