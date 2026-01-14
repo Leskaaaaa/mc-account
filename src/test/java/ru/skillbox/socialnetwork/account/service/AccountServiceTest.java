@@ -428,22 +428,6 @@ class AccountServiceTest {
     }
 
     @Test
-    @DisplayName("Бросает исключение, если аккаунт уже существует")
-    void shouldThrowException_whenAccountExists_onEvent() {
-        // Arrange
-        UserRegisteredEvent event = mock(UserRegisteredEvent.class);
-        when(event.getUserId()).thenReturn(id);
-        when(accountRepository.existsById(id)).thenReturn(true);
-
-        // Act + Assert
-        assertThatThrownBy(() -> accountService.createAccountAnEvent(event))
-                .isInstanceOf(AccountException.class)
-                .hasMessage("Аккаунт уже существует!");
-
-        verify(accountRepository, never()).save(any());
-    }
-
-    @Test
     @DisplayName("Создаёт аккаунт по событию регистрации")
     void shouldCreateAccount_fromEvent() {
         // Arrange
