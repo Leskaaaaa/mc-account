@@ -29,11 +29,12 @@ spring:
         format_sql: true
 
   kafka:
-    bootstrap-servers: "localhost:9092"
+    bootstrap-servers: "89.111.153.92:9092"
 
   liquibase:
-    enabled: true
+    enabled: false
     change-log: classpath:/db.changelog/db.changelog-master.xml
+
 
 client:
   auth: "http://89.111.153.92:8081"
@@ -57,6 +58,9 @@ logging:
               BasicBinder: trace # see values
     root: info
 
+eureka:
+  client:
+    enabled: false
 ---
 
 spring:

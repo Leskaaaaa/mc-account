@@ -27,10 +27,10 @@ public class ContextAccountServiceTest {
     @BeforeEach
     void userRegisteredEventInitialize() {
         userRegisteredEvent = new UserRegisteredEvent(
-                UUID.fromString("d662e6d6-b041-4bfd-9f24-a9c6c01d6089"),
-                "aleksei.rva@mail.ru",
-                "Aleksei",
-                "Rvachev",
+                UUID.randomUUID(),
+                "aleksei.rvaaaas@mail.ru",
+                "Aleksei22",
+                "Rvachev22",
                 LocalDateTime.now()
         );
     }

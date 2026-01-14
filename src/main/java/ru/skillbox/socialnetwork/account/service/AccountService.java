@@ -1,9 +1,12 @@
 package ru.skillbox.socialnetwork.account.service;
 
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.validation.annotation.Validated;
 import ru.skillbox.socialnetwork.account.client.auth.UserDataDetails;
 import ru.skillbox.socialnetwork.account.dto.kafka.UserRegisteredEvent;
+import ru.skillbox.socialnetwork.account.dto.kafka.UserUpdateEmailEvent;
 import ru.skillbox.socialnetwork.account.dto.request.CreatedAccountRequest;
 import ru.skillbox.socialnetwork.account.dto.response.AccountDto;
 import ru.skillbox.socialnetwork.account.dto.request.AccountByFilterDto;
@@ -12,6 +15,7 @@ import ru.skillbox.socialnetwork.account.dto.request.AccountSearchDto;
 import java.util.List;
 import java.util.UUID;
 
+@Validated
 public interface AccountService {
 
     /**
@@ -109,6 +113,13 @@ public interface AccountService {
      *
      * @param event событие регистрации пользователя
      */
-    void createAccountAnEvent(UserRegisteredEvent event);
+    void createAccountAnEvent(@Valid UserRegisteredEvent event);
+
+    /**
+     * Обновляет email аккаунта на основе события обновления email (Kafka).
+     *
+     * @param event событие обновление email аккаунта
+     */
+    void changeAccountEmailAnEvent(@Valid UserUpdateEmailEvent event);
 
 }

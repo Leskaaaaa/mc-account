@@ -1,12 +1,15 @@
 package ru.skillbox.socialnetwork.account.mapper;
 
+import org.mapstruct.AfterMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 import ru.skillbox.socialnetwork.account.dto.kafka.UserRegisteredEvent;
 import ru.skillbox.socialnetwork.account.dto.request.CreatedAccountRequest;
 import ru.skillbox.socialnetwork.account.dto.response.AccountDto;
 import ru.skillbox.socialnetwork.account.dto.telegram.response.AccountTelegramResponse;
 import ru.skillbox.socialnetwork.account.model.Account;
+import ru.skillbox.socialnetwork.account.model.AccountInfo;
 
 import java.util.List;
 
@@ -38,6 +41,21 @@ public interface AccountMapper {
     @Mapping(target = "isDeleted", ignore = true)
     @Mapping(target = "accountInfo", ignore = true)
     Account toEntity(UserRegisteredEvent event);
+
+    @AfterMapping
+    default void linkAccountInfo(UserRegisteredEvent event,
+                                 @MappingTarget Account account) {
+        if (account.getAccountInfo() != null) {
+            return;
+        }
+
+        AccountInfo info = new AccountInfo();
+        info.setFirstName(event.getFirstName());
+        info.setLastName(event.getLastName());
+
+        info.setAccount(account);
+        account.setAccountInfo(info);
+    }
 
     AccountTelegramResponse toTelegramDto(Account account);
 

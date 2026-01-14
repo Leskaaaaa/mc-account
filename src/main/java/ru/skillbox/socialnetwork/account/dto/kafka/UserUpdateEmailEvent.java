@@ -1,5 +1,6 @@
 package ru.skillbox.socialnetwork.account.dto.kafka;
 
+import jakarta.validation.constraints.Email;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -13,7 +14,12 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 public class UserUpdateEmailEvent {
+
     private UUID userId;
+
+    @Email(message = "Некорректный email!")
     private String newEmail;
+
     private LocalDateTime changedAt;
+
 }

@@ -8,14 +8,15 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 import ru.skillbox.socialnetwork.account.client.auth.UserDataDetails;
 import ru.skillbox.socialnetwork.account.dto.kafka.UserRegisteredEvent;
+import ru.skillbox.socialnetwork.account.dto.kafka.UserUpdateEmailEvent;
 import ru.skillbox.socialnetwork.account.dto.request.AccountByFilterDto;
 import ru.skillbox.socialnetwork.account.dto.request.AccountSearchDto;
 import ru.skillbox.socialnetwork.account.dto.request.CreatedAccountRequest;
 import ru.skillbox.socialnetwork.account.dto.response.AccountDto;
 import ru.skillbox.socialnetwork.account.exception.AccountException;
-import ru.skillbox.socialnetwork.account.exception.GeneralException;
 import ru.skillbox.socialnetwork.account.mapper.AccountInfoMapper;
 import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
 import ru.skillbox.socialnetwork.account.model.Account;
@@ -30,6 +31,7 @@ import java.util.UUID;
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@Validated
 public class AccountServiceImpl implements AccountService {
 
     private final AccountRepository accountRepository;
@@ -169,12 +171,6 @@ public class AccountServiceImpl implements AccountService {
     @Override
     @Transactional
     public void createAccountAnEvent(UserRegisteredEvent event) {
-        if (event == null)
-            throw new GeneralException("При регистрации пользователя произошла ошибка!");
-
-        if (accountRepository.existsById(event.getUserId()))
-            throw new AccountException("Аккаунт уже существует!");
-
         Account account = accountMapper.toEntity(event);
 
         AccountInfo accountInfo = new AccountInfo();
@@ -182,6 +178,20 @@ public class AccountServiceImpl implements AccountService {
         accountInfo.setLastName(event.getLastName());
         accountInfo.setAccount(account);
         account.setAccountInfo(accountInfo);
+
+        Account saved = accountRepository.save(account);
+        System.out.println("saved accountInfo id = " + saved.getAccountInfo().getId());
+        System.out.println("original accountInfo id = " + account.getAccountInfo().getId());
+    }
+
+    @Override
+    @Transactional
+    public void changeAccountEmailAnEvent(UserUpdateEmailEvent event) {
+        Account account = accountRepository.findById(event.getUserId())
+                .orElseThrow(() -> new AccountException("Аккаунт не найден!"));
+
+        account.setEmail(event.getNewEmail());
+        account.setUpdatedOn(event.getChangedAt());
 
         accountRepository.save(account);
     }
