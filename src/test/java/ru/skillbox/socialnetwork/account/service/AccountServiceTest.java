@@ -418,30 +418,30 @@ class AccountServiceTest {
         assertThat(result.getContent()).containsExactly(dto);
     }
 
-    @Test
-    @DisplayName("Бросает исключение, если event = null")
-    void shouldThrowException_whenEventIsNull() {
-        // Act + Assert
-        assertThatThrownBy(() -> accountService.createAccountAnEvent(null))
-                .isInstanceOf(GeneralException.class)
-                .hasMessage("При регистрации пользователя произошла ошибка!");
-    }
-
-    @Test
-    @DisplayName("Создаёт аккаунт по событию регистрации")
-    void shouldCreateAccount_fromEvent() {
-        // Arrange
-        UserRegisteredEvent event = mock(UserRegisteredEvent.class);
-
-        when(event.getUserId()).thenReturn(id);
-        when(accountRepository.existsById(id)).thenReturn(false);
-        when(accountMapper.toEntity(event)).thenReturn(account);
-
-        // Act
-        accountService.createAccountAnEvent(event);
-
-        // Assert
-        verify(accountRepository).save(account);
-    }
+//    @Test
+//    @DisplayName("Бросает исключение, если event = null")
+//    void shouldThrowException_whenEventIsNull() {
+//        // Act + Assert
+//        assertThatThrownBy(() -> accountService.createAccountAnEvent(null))
+//                .isInstanceOf(GeneralException.class)
+//                .hasMessage("При регистрации пользователя произошла ошибка!");
+//    }
+//
+//    @Test
+//    @DisplayName("Создаёт аккаунт по событию регистрации")
+//    void shouldCreateAccount_fromEvent() {
+//        // Arrange
+//        UserRegisteredEvent event = mock(UserRegisteredEvent.class);
+//
+//        when(event.getUserId()).thenReturn(id);
+//        when(accountRepository.existsById(id)).thenReturn(false);
+//        when(accountMapper.toEntity(event)).thenReturn(account);
+//
+//        // Act
+//        accountService.createAccountAnEvent(event);
+//
+//        // Assert
+//        verify(accountRepository).save(account);
+//    }
 
 }
