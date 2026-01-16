@@ -7,6 +7,7 @@ import ru.skillbox.socialnetwork.account.dto.request.AccountSearchDto;
 import ru.skillbox.socialnetwork.account.model.Account;
 import ru.skillbox.socialnetwork.account.model.AccountInfo;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -40,11 +41,25 @@ public class AccountSpecification {
             if (req.getIsDeleted() != null)
                 predicates.add(criteriaBuilder.equal(root.get("isDeleted"),req.getIsDeleted()));
 
-            if (req.getAgeTo() != null)
-                predicates.add(criteriaBuilder.greaterThanOrEqualTo(root.get("ageTo"),req.getAgeTo()));
+            if (req.getAgeTo() != null) {
+                // from - возраст искомого пользователя "от"
+                var from = LocalDate.now().minusYears(req.getAgeTo());
+                predicates.add(criteriaBuilder.greaterThanOrEqualTo(
+                        info.get("birthDate"),
+                        from
+                        )
+                );
+            }
 
-            if (req.getAgeFrom() != null)
-                predicates.add(criteriaBuilder.greaterThanOrEqualTo(root.get("ageFrom"),req.getAgeFrom()));
+            if (req.getAgeFrom() != null) {
+                // to - возраст искомого пользователя "до"
+                var to = LocalDate.now().minusYears(req.getAgeFrom());
+                predicates.add(criteriaBuilder.lessThanOrEqualTo(
+                        info.get("birthDate"),
+                        to
+                        )
+                );
+            }
 
             return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
         };
