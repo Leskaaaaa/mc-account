@@ -106,6 +106,9 @@ prod-deploy:
           --name mc-account \
           --restart always \
           --network social-network-net \
+          --log-opt max-size=10m \
+          --log-opt max-file=2 \
+          --log-opt compress=true \
           -p 34135:34135 \
           -e SPRING_PROFILES_ACTIVE=prod \
           -e POSTGRES_PASSWORD=$POSTGRES_PASSWORD \
