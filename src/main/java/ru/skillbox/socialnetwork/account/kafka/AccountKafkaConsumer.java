@@ -1,4 +1,4 @@
-package ru.skillbox.socialnetwork.account.service.kafka;
+package ru.skillbox.socialnetwork.account.kafka;
 
 import jakarta.validation.ConstraintViolationException;
 import lombok.RequiredArgsConstructor;
@@ -11,10 +11,11 @@ import org.springframework.kafka.support.KafkaHeaders;
 import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.stereotype.Service;
+import ru.skillbox.socialnetwork.account.controller.exception.AccountNotFoundException;
 import ru.skillbox.socialnetwork.account.dto.kafka.UserRegisteredEvent;
 import ru.skillbox.socialnetwork.account.dto.kafka.UserUpdateEmailEvent;
-import ru.skillbox.socialnetwork.account.exception.AccountException;
-import ru.skillbox.socialnetwork.account.exception.GeneralException;
+import ru.skillbox.socialnetwork.account.kafka.exception.KafkaChangeEmailException;
+import ru.skillbox.socialnetwork.account.kafka.exception.KafkaRegistrationAccountException;
 import ru.skillbox.socialnetwork.account.service.AccountService;
 
 @Slf4j
@@ -33,8 +34,7 @@ public class AccountKafkaConsumer {
             backoff = @Backoff(delay = 60000),
             exclude = {
                     ConstraintViolationException.class,
-                    GeneralException.class,
-                    AccountException.class
+                    KafkaRegistrationAccountException.class
             }
     )
     @KafkaListener(
@@ -48,7 +48,7 @@ public class AccountKafkaConsumer {
         if (event == null) {
             log.error("Null event. topic={}, partition={}, offset={}, key={}",
                     record.topic(), record.partition(), record.offset(), record.key());
-            throw new GeneralException("При регистрации пользователя произошла ошибка!");
+            throw new KafkaRegistrationAccountException("При регистрации пользователя произошла ошибка!");
         }
 
         accountService.createAccountAnEvent(event);
@@ -66,8 +66,8 @@ public class AccountKafkaConsumer {
             backoff = @Backoff(delay = 60000),
             exclude = {
                     ConstraintViolationException.class,
-                    GeneralException.class,
-                    AccountException.class
+                    KafkaChangeEmailException.class,
+                    AccountNotFoundException.class
             }
     )
     @KafkaListener(
@@ -81,7 +81,7 @@ public class AccountKafkaConsumer {
         if (event == null) {
             log.error("Null event. topic={}, partition={}, offset={}, key={}",
                     record.topic(), record.partition(), record.offset(), record.key());
-            throw new GeneralException("При обновлении email'а пользователя произошла ошибка!");
+            throw new KafkaChangeEmailException("При обновлении email'а пользователя произошла ошибка!");
         }
 
         accountService.changeAccountEmailAnEvent(event);

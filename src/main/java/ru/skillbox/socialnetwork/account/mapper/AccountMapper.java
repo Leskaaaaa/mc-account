@@ -4,6 +4,7 @@ import org.mapstruct.AfterMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
+import ru.skillbox.socialnetwork.account.client.auth.UserDataDetails;
 import ru.skillbox.socialnetwork.account.dto.kafka.UserRegisteredEvent;
 import ru.skillbox.socialnetwork.account.dto.request.CreatedAccountRequest;
 import ru.skillbox.socialnetwork.account.dto.response.AccountDto;
@@ -16,7 +17,19 @@ import java.util.List;
 @Mapper(componentModel = "spring")
 public interface AccountMapper {
 
-    Account toEntity(CreatedAccountRequest dto);
+    @Mapping(target = "id", source = "user.userId")
+    @Mapping(target = "accountInfo.phone", source = "dto.phone")
+    @Mapping(target = "accountInfo.firstName", source = "dto.firstName")
+    @Mapping(target = "accountInfo.lastName", source = "dto.lastName")
+    @Mapping(target = "accountInfo.photo", source = "dto.photo")
+    @Mapping(target = "accountInfo.about", source = "dto.about")
+    @Mapping(target = "accountInfo.city", source = "dto.city")
+    @Mapping(target = "accountInfo.country", source = "dto.country")
+    @Mapping(target = "accountInfo.birthDate", source = "dto.birthDate")
+    @Mapping(target = "accountInfo.photoName", source = "dto.photoName")
+    @Mapping(target = "accountInfo.emojiStatus", source = "dto.emojiStatus")
+    Account toEntity(CreatedAccountRequest dto, UserDataDetails user);
+
 
     @Mapping(target = "phone", source = "accountInfo.phone")
     @Mapping(target = "photo", source = "accountInfo.photo")
@@ -30,16 +43,14 @@ public interface AccountMapper {
     @Mapping(target = "lastName", source = "accountInfo.lastName")
     AccountDto toDto(Account account);
 
-    List<AccountDto> toDto(List<Account> accounts);
+
+    List<AccountDto> toDtoList(List<Account> accounts);
+
 
     @Mapping(target = "id", source = "userId")
     @Mapping(target = "createdOn", source = "registeredAt")
     @Mapping(target = "updatedOn", source = "registeredAt")
     @Mapping(target = "lastOnlineTime", source = "registeredAt")
-    @Mapping(target = "isOnline", ignore = true)
-    @Mapping(target = "isBlocked", ignore = true)
-    @Mapping(target = "isDeleted", ignore = true)
-    @Mapping(target = "accountInfo", ignore = true)
     Account toEntity(UserRegisteredEvent event);
 
     @AfterMapping
@@ -50,15 +61,17 @@ public interface AccountMapper {
         }
 
         AccountInfo info = new AccountInfo();
+
         info.setFirstName(event.getFirstName());
         info.setLastName(event.getLastName());
-
         info.setAccount(account);
+
         account.setAccountInfo(info);
     }
 
-    AccountTelegramResponse toTelegramDto(Account account);
 
-    List<AccountTelegramResponse> toTelegramDto(List<Account> accounts);
+    AccountTelegramResponse toTelegramDtoList(Account account);
+    
+    List<AccountTelegramResponse> toTelegramDtoList(List<Account> accounts);
 
 }

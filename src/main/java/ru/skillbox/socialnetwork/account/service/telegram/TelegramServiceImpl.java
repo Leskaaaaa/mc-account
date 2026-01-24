@@ -5,9 +5,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import ru.skillbox.socialnetwork.account.controller.exception.AccountNotFoundException;
 import ru.skillbox.socialnetwork.account.dto.telegram.response.AccountTelegramResponse;
 import ru.skillbox.socialnetwork.account.dto.telegram.response.PageAccountDto;
-import ru.skillbox.socialnetwork.account.exception.AccountException;
 import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
 import ru.skillbox.socialnetwork.account.model.Account;
 import ru.skillbox.socialnetwork.account.repository.AccountRepository;
@@ -25,12 +25,9 @@ public class TelegramServiceImpl implements TelegramService {
     @Override
     public AccountTelegramResponse getAccountById(UUID id) {
         Account account = accountRepository.findById(id)
-                .orElseThrow(() -> {
-                    log.error("Аккаунт с таким id={} не найден!", id);
-                    return new AccountException("Аккаунт не найден!");
-                });
+                .orElseThrow(() -> new AccountNotFoundException("Аккаунт не найден!"));
 
-        return accountMapper.toTelegramDto(account);
+        return accountMapper.toTelegramDtoList(account);
     }
 
     @Override
@@ -41,7 +38,7 @@ public class TelegramServiceImpl implements TelegramService {
                 accountPage.getTotalElements(),
                 accountPage.getTotalPages(),
                 accountPage.getSize(),
-                accountMapper.toTelegramDto(accountPage.getContent()),
+                accountMapper.toTelegramDtoList(accountPage.getContent()),
                 accountPage.getNumber(),
                 accountPage.isFirst(),
                 accountPage.isLast(),
@@ -57,7 +54,7 @@ public class TelegramServiceImpl implements TelegramService {
                 accountPage.getTotalElements(),
                 accountPage.getTotalPages(),
                 accountPage.getSize(),
-                accountMapper.toTelegramDto(accountPage.getContent()),
+                accountMapper.toTelegramDtoList(accountPage.getContent()),
                 accountPage.getNumber(),
                 accountPage.isFirst(),
                 accountPage.isLast(),

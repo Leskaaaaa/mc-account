@@ -10,13 +10,16 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 import ru.skillbox.socialnetwork.account.client.auth.UserDataDetails;
+import ru.skillbox.socialnetwork.account.controller.exception.AccountAlreadyExistsException;
+import ru.skillbox.socialnetwork.account.controller.exception.AccountBlockedException;
+import ru.skillbox.socialnetwork.account.controller.exception.AccountNotFoundException;
 import ru.skillbox.socialnetwork.account.dto.kafka.UserRegisteredEvent;
 import ru.skillbox.socialnetwork.account.dto.kafka.UserUpdateEmailEvent;
 import ru.skillbox.socialnetwork.account.dto.request.AccountByFilterDto;
 import ru.skillbox.socialnetwork.account.dto.request.AccountSearchDto;
 import ru.skillbox.socialnetwork.account.dto.request.CreatedAccountRequest;
 import ru.skillbox.socialnetwork.account.dto.response.AccountDto;
-import ru.skillbox.socialnetwork.account.exception.AccountException;
+import ru.skillbox.socialnetwork.account.controller.exception.AccountException;
 import ru.skillbox.socialnetwork.account.mapper.AccountInfoMapper;
 import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
 import ru.skillbox.socialnetwork.account.model.Account;
@@ -42,16 +45,12 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public AccountDto updateAccount(CreatedAccountRequest dto, UserDataDetails user) {
         Account account = accountRepository.findById(user.getUserId())
-                .orElseThrow(() -> new AccountException("Аккаунт не найден!"));
+                .orElseThrow(() -> new AccountNotFoundException("Аккаунт не найден!"));
 
         AccountInfo accountInfo = account.getAccountInfo();
 
-        // Если информация об аккаунте отсутствует, то создаем объект
-        if (accountInfo == null) {
-            accountInfo = new AccountInfo();
-            accountInfo.setAccount(account);
-            account.setAccountInfo(accountInfo);
-        }
+        if (accountInfo == null)
+            throw new AccountException("Информация об аккаунте отсутствует!");
 
         accountInfoMapper.updateEntity(accountInfo, dto);
         accountInfoRepository.save(accountInfo);
@@ -62,10 +61,7 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public String deleteAccountById(UUID userId) {
         Account account = accountRepository.findById(userId)
-                .orElse(null);
-
-        if (account == null)
-            throw new AccountException("Аккаунт с таким id не найден!");
+                .orElseThrow(() -> new AccountNotFoundException("Аккаунт с таким id не найден!"));
 
         account.setIsDeleted(true);
         accountRepository.save(account);
@@ -76,15 +72,10 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public void blockedAccountById(UUID id) {
         Account account = accountRepository.findById(id)
-                .orElseThrow(() -> {
-                    log.error("Аккаунт с таким id={} не найден!", id);
-                    return new AccountException("Аккаунт не найден!");
-                });
+                .orElseThrow(() -> new AccountNotFoundException("Аккаунт не найден!"));
 
-        if (account.getIsBlocked()) {
-            log.info("Аккаунт с id={} уже заблокирован", id);
-            throw new AccountException("Аккаунт уже заблокирован!");
-        }
+        if (account.getIsBlocked())
+            throw new AccountBlockedException("Аккаунт уже заблокирован!");
 
         account.setIsBlocked(true);
         accountRepository.save(account);
@@ -93,15 +84,10 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public void unblockedAccountById(UUID id) {
         Account account = accountRepository.findById(id)
-                .orElseThrow(() -> {
-                    log.error("Аккаунт с таким id={} не найден!", id);
-                    return new AccountException("Аккаунт не найден!");
-                });
+                .orElseThrow(() -> new AccountNotFoundException("Аккаунт не найден!"));
 
-        if (!account.getIsBlocked()) {
-            log.info("Аккаунт с id={} не заблокирован", id);
-            throw new AccountException("Аккаунт не заблокирован!");
-        }
+        if (!account.getIsBlocked())
+            throw new AccountBlockedException("Аккаунт не заблокирован!");
 
         account.setIsBlocked(false);
         accountRepository.save(account);
@@ -117,11 +103,9 @@ public class AccountServiceImpl implements AccountService {
     @Transactional
     public AccountDto createAccount(CreatedAccountRequest dto, UserDataDetails user) {
         if (accountRepository.existsById(user.getUserId()))
-            throw new AccountException("Аккаунт уже существует!");
+            throw new AccountAlreadyExistsException("Аккаунт уже существует!");
 
-        Account account = accountMapper.toEntity(dto);
-        account.setId(user.getUserId());
-        account.setEmail(user.getEmail());
+        Account account = accountMapper.toEntity(dto, user);
 
         accountRepository.save(account);
         return accountMapper.toDto(account);
@@ -141,7 +125,7 @@ public class AccountServiceImpl implements AccountService {
             return List.of();
 
         List<Account> accounts = accountRepository.findAllById(ids);
-        return accountMapper.toDto(accounts);
+        return accountMapper.toDtoList(accounts);
     }
 
     @Override
@@ -150,7 +134,7 @@ public class AccountServiceImpl implements AccountService {
                 .orElse(null);
 
         if (account == null)
-            throw new AccountException("Аккаунт с таким id не найден!");
+            throw new AccountNotFoundException("Аккаунт с таким id не найден!");
 
         return accountMapper.toDto(account);
     }
@@ -172,23 +156,14 @@ public class AccountServiceImpl implements AccountService {
     @Transactional
     public void createAccountAnEvent(UserRegisteredEvent event) {
         Account account = accountMapper.toEntity(event);
-
-        AccountInfo accountInfo = new AccountInfo();
-        accountInfo.setFirstName(event.getFirstName());
-        accountInfo.setLastName(event.getLastName());
-        accountInfo.setAccount(account);
-        account.setAccountInfo(accountInfo);
-
-        Account saved = accountRepository.save(account);
-        System.out.println("saved accountInfo id = " + saved.getAccountInfo().getId());
-        System.out.println("original accountInfo id = " + account.getAccountInfo().getId());
+        accountRepository.save(account);
     }
 
     @Override
     @Transactional
     public void changeAccountEmailAnEvent(UserUpdateEmailEvent event) {
         Account account = accountRepository.findById(event.getUserId())
-                .orElseThrow(() -> new AccountException("Аккаунт не найден!"));
+                .orElseThrow(() -> new AccountNotFoundException("Аккаунт не найден!"));
 
         account.setEmail(event.getNewEmail());
         account.setUpdatedOn(event.getChangedAt());

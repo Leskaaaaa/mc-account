@@ -5,6 +5,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import ru.skillbox.socialnetwork.account.controller.exception.AccountAlreadyExistsException;
+import ru.skillbox.socialnetwork.account.controller.exception.AccountBlockedException;
+import ru.skillbox.socialnetwork.account.controller.exception.AccountNotFoundException;
 
 import java.util.Map;
 
@@ -21,7 +24,6 @@ public class ExceptionController {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorMessageResponse> handleDataIntegrityViolationException(DataIntegrityViolationException ex) {
-
         String exceptionMessage = ex.getMessage();
 
         if (exceptionMessage != null) {
@@ -34,8 +36,22 @@ public class ExceptionController {
             return ResponseEntity.badRequest().body(new ErrorMessageResponse(exceptionMessage));
         }
 
-        // Для обработки других исключений
         throw ex;
+    }
+
+    @ExceptionHandler(AccountAlreadyExistsException.class)
+    public ResponseEntity<ErrorMessageResponse> handleAccountAlreadyExistsException(AccountAlreadyExistsException ex) {
+        return ResponseEntity.badRequest().body(new ErrorMessageResponse(ex.getMessage()));
+    }
+
+    @ExceptionHandler(AccountBlockedException.class)
+    public ResponseEntity<ErrorMessageResponse> handleAccountBlockedException(AccountBlockedException ex) {
+        return ResponseEntity.badRequest().body(new ErrorMessageResponse(ex.getMessage()));
+    }
+
+    @ExceptionHandler(AccountNotFoundException.class)
+    public ResponseEntity<ErrorMessageResponse> handleAccountNotFoundException(AccountNotFoundException ex) {
+        return ResponseEntity.badRequest().body(new ErrorMessageResponse(ex.getMessage()));
     }
 
     @ExceptionHandler(Exception.class)

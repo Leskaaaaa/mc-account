@@ -27,6 +27,8 @@ spring:
     properties:
       hibernate:
         format_sql: true
+    # полезный параметр: позволяет сущностям Hibernate не доживать до контроллера и закрывать сессию после завершения метода сервиса
+    open-in-view: false
 
   kafka:
     bootstrap-servers: "89.111.153.92:9092"
@@ -34,7 +36,6 @@ spring:
   liquibase:
     enabled: false
     change-log: classpath:/db.changelog/db.changelog-master.xml
-
 
 client:
   auth: "http://89.111.153.92:8081"
@@ -61,6 +62,10 @@ logging:
 eureka:
   client:
     enabled: false
+
+topic:
+  notification-producer: "NOTIFICATION"
+
 ---
 
 spring:
@@ -75,6 +80,7 @@ spring:
     driver-class-name: org.postgresql.Driver
 
   jpa:
+    open-in-view: false
     show-sql: true
     hibernate:
       ddl-auto: none
@@ -88,6 +94,9 @@ spring:
 
   kafka:
     bootstrap-servers: "kafka:29092"
+
+topic:
+  notification-producer: "NOTIFICATION"
 
 client:
   auth: "http://mc-auth:8081"

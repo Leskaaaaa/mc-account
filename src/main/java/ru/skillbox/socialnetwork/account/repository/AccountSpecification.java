@@ -18,32 +18,32 @@ public class AccountSpecification {
 
             Join<Account, AccountInfo> info = root.join("accountInfo");
 
-            if (req.getIds() != null && !req.getIds().isEmpty())
-                predicates.add(root.get("id").in(req.getIds()));
+            if (req.ids() != null && !req.ids().isEmpty())
+                predicates.add(root.get("id").in(req.ids()));
 
-            if (req.getFirstName() != null && !req.getFirstName().isBlank())
+            if (req.firstName() != null && !req.firstName().isBlank())
                 predicates.add(criteriaBuilder.like(criteriaBuilder.lower(info.get("firstName")),
-                        "%" + req.getFirstName().toLowerCase() + "%"));
+                        "%" + req.firstName().toLowerCase() + "%"));
 
-            if (req.getLastName() != null && !req.getLastName().isBlank())
+            if (req.lastName() != null && !req.lastName().isBlank())
                 predicates.add(criteriaBuilder.like(criteriaBuilder.lower(info.get("lastName")),
-                        "%" + req.getLastName().toLowerCase() + "%"));
+                        "%" + req.lastName().toLowerCase() + "%"));
 
-            if (req.getCity() != null)
-                predicates.add(criteriaBuilder.equal(root.get("city"), req.getCity()));
+            if (req.city() != null)
+                predicates.add(criteriaBuilder.equal(root.get("city"), req.city()));
 
-            if (req.getCountry() != null)
-                predicates.add(criteriaBuilder.equal(root.get("country"),req.getCountry()));
+            if (req.country() != null)
+                predicates.add(criteriaBuilder.equal(root.get("country"),req.country()));
 
-            if (req.getIsBlocked() != null)
-                predicates.add(criteriaBuilder.equal(root.get("isBlocked"),req.getIsBlocked()));
+            if (req.isBlocked() != null)
+                predicates.add(criteriaBuilder.equal(root.get("isBlocked"),req.isBlocked()));
 
-            if (req.getIsDeleted() != null)
-                predicates.add(criteriaBuilder.equal(root.get("isDeleted"),req.getIsDeleted()));
+            if (req.isDeleted() != null)
+                predicates.add(criteriaBuilder.equal(root.get("isDeleted"),req.isDeleted()));
 
-            if (req.getAgeTo() != null) {
+            if (req.ageTo() != null) {
                 // from - возраст искомого пользователя "от"
-                var from = LocalDate.now().minusYears(req.getAgeTo());
+                var from = LocalDate.now().minusYears(req.ageTo());
                 predicates.add(criteriaBuilder.greaterThanOrEqualTo(
                         info.get("birthDate"),
                         from
@@ -51,9 +51,9 @@ public class AccountSpecification {
                 );
             }
 
-            if (req.getAgeFrom() != null) {
+            if (req.ageFrom() != null) {
                 // to - возраст искомого пользователя "до"
-                var to = LocalDate.now().minusYears(req.getAgeFrom());
+                var to = LocalDate.now().minusYears(req.ageFrom());
                 predicates.add(criteriaBuilder.lessThanOrEqualTo(
                         info.get("birthDate"),
                         to

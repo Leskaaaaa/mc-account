@@ -10,6 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -44,9 +45,8 @@ public class AccountController {
                             schema = @Schema(implementation = ErrorMessageResponse.class)))
     })
     @GetMapping("/me")
-    public ResponseEntity<AccountDto> getCurrentAccount(@AuthenticationPrincipal UserDataDetails user) {
-        AccountDto accountDto = accountService.getAccountById(user.getUserId());
-        return ResponseEntity.ok(accountDto);
+    public AccountDto getCurrentAccount(@AuthenticationPrincipal UserDataDetails user) {
+        return accountService.getAccountById(user.getUserId());
     }
 
     /**
@@ -65,11 +65,11 @@ public class AccountController {
                             schema = @Schema(implementation = ErrorMessageResponse.class)))
     })
     @PutMapping("/me")
-    public ResponseEntity<AccountDto> editCurrentAccount(
+    public AccountDto editCurrentAccount(
             @RequestBody CreatedAccountRequest dto,
             @AuthenticationPrincipal UserDataDetails user
     ) {
-        return ResponseEntity.ok(accountService.updateAccount(dto, user));
+        return accountService.updateAccount(dto, user);
     }
 
     /**
@@ -85,8 +85,8 @@ public class AccountController {
                             schema = @Schema(implementation = ErrorMessageResponse.class)))
     })
     @DeleteMapping("/me")
-    public ResponseEntity<String> deleteCurrentAccount(@AuthenticationPrincipal UserDataDetails user) {
-        return ResponseEntity.ok(accountService.deleteAccountById(user.getUserId()));
+    public String deleteCurrentAccount(@AuthenticationPrincipal UserDataDetails user) {
+        return accountService.deleteAccountById(user.getUserId());
     }
 
     /**
@@ -100,9 +100,9 @@ public class AccountController {
                             schema = @Schema(implementation = ErrorMessageResponse.class)))
     })
     @PutMapping("/block/{id}")
-    public ResponseEntity<?> blockAccountById(@PathVariable UUID id) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void blockAccountById(@PathVariable UUID id) {
         accountService.blockedAccountById(id);
-        return ResponseEntity.noContent().build();
     }
 
     /**
@@ -116,9 +116,9 @@ public class AccountController {
                             schema = @Schema(implementation = ErrorMessageResponse.class)))
     })
     @DeleteMapping("/block/{id}")
-    public ResponseEntity<?> unblockAccountById(@PathVariable UUID id) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void unblockAccountById(@PathVariable UUID id) {
         accountService.unblockedAccountById(id);
-        return ResponseEntity.noContent().build();
     }
 
     /**
@@ -134,12 +134,11 @@ public class AccountController {
                             schema = @Schema(implementation = ErrorMessageResponse.class)))
     })
     @GetMapping
-    public ResponseEntity<?> getAllAccounts(
+    public Page<AccountDto> getAllAccounts(
             @PageableDefault(sort = "id", direction = Sort.Direction.ASC)
             Pageable pageable
     ) {
-        Page<AccountDto> accountDTO = accountService.getAllAccounts(pageable);
-        return ResponseEntity.ok(accountDTO);
+        return accountService.getAllAccounts(pageable);
     }
 
     /**
@@ -158,12 +157,11 @@ public class AccountController {
                             schema = @Schema(implementation = ErrorMessageResponse.class)))
     })
     @PostMapping
-    public ResponseEntity<?> createAccount(
+    public AccountDto createAccount(
             @AuthenticationPrincipal UserDataDetails user,
             @RequestBody CreatedAccountRequest dto
     ) {
-        AccountDto accountDTO = accountService.createAccount(dto, user);
-        return ResponseEntity.ok(accountDTO);
+        return accountService.createAccount(dto, user);
     }
 
     /**
@@ -179,8 +177,8 @@ public class AccountController {
                             schema = @Schema(implementation = ErrorMessageResponse.class)))
     })
     @PostMapping("/searchByFilter")
-    public ResponseEntity<Page<AccountDto>> searchAccountsByFilter(@RequestBody AccountByFilterDto filterDTO) {
-        return ResponseEntity.ok(accountService.searchAccountsByFilter(filterDTO));
+    public Page<AccountDto> searchAccountsByFilter(@RequestBody AccountByFilterDto filterDTO) {
+        return accountService.searchAccountsByFilter(filterDTO);
     }
 
     /**
@@ -197,8 +195,8 @@ public class AccountController {
                             schema = @Schema(implementation = ErrorMessageResponse.class)))
     })
     @PostMapping("/find")
-    public ResponseEntity<List<AccountDto>> findAccountsByIds(@RequestBody List<UUID> ids) {
-        return ResponseEntity.ok(accountService.getAccountByIds(ids));
+    public List<AccountDto> findAccountsByIds(@RequestBody List<UUID> ids) {
+        return accountService.getAccountByIds(ids);
     }
 
     /**
@@ -214,9 +212,8 @@ public class AccountController {
                             schema = @Schema(implementation = ErrorMessageResponse.class)))
     })
     @GetMapping("/{id}")
-    public ResponseEntity<?> getAccountById(@PathVariable UUID id) {
-        AccountDto findingAccount = accountService.getAccountById(id);
-        return ResponseEntity.ok(findingAccount);
+    public AccountDto getAccountById(@PathVariable UUID id) {
+        return accountService.getAccountById(id);
     }
 
     /**
@@ -232,12 +229,12 @@ public class AccountController {
                             schema = @Schema(implementation = ErrorMessageResponse.class)))
     })
     @GetMapping("/search")
-    public ResponseEntity<Page<AccountDto>> searchAccounts(
+    public Page<AccountDto> searchAccounts(
             AccountSearchDto request,
             @PageableDefault(sort = "id", direction = Sort.Direction.ASC)
             Pageable pageable
     ) {
-        return ResponseEntity.ok(accountService.searchAccountsByFilter(request, pageable));
+        return accountService.searchAccountsByFilter(request, pageable);
     }
 
     /**
@@ -253,12 +250,12 @@ public class AccountController {
                             schema = @Schema(implementation = ErrorMessageResponse.class)))
     })
     @GetMapping("/accountIds")
-    public ResponseEntity<Page<AccountDto>> getAccountsByIds(
+    public Page<AccountDto> getAccountsByIds(
             @RequestParam("ids") List<UUID> ids,
             @PageableDefault(sort = "id", direction = Sort.Direction.ASC)
             Pageable pageable
     ) {
-        return ResponseEntity.ok(accountService.getAllAccountByIds(ids, pageable));
+        return accountService.getAllAccountByIds(ids, pageable);
     }
 
 }
